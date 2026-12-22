@@ -19,9 +19,9 @@ fn main() {
     rl.set_target_fps(config::WIN_FPS);
 
     let mut player = Entity::new_player();
-    let mut enemies = Entity::init_enemies(&player, config::MAX_ENEMIES as usize);
-    let mut projectiles = Projectile::init_vector(config::MAX_PROJECTILES as usize);
-    let mut explosions = Explosion::init_vector(config::MAX_EXPLOSIONS as usize);
+    let mut enemies = Entity::init_enemies(&player, config::MAX_ENEMIES);
+    let mut projectiles = Projectile::init_vector(config::MAX_PROJECTILES);
+    let mut explosions = Explosion::init_vector(config::MAX_EXPLOSIONS);
 
     while !rl.window_should_close() {
         keymap::enable(&rl, &mut player, &mut projectiles);
@@ -29,8 +29,8 @@ fn main() {
 
         d.clear_background(config::WIN_BG);
         player.render(&mut d);
-        Explosion::render_all(&mut d, &mut explosions);
         Entity::render_enemies(&mut d, &mut enemies, &player);
+        Explosion::render_all(&mut d, &mut explosions);
 
         for enemy in enemies.iter_mut() {
             for projectile in projectiles.iter_mut() {
@@ -38,7 +38,7 @@ fn main() {
                     enemy.reduce_health();
                     projectile.hide();
 
-                    if enemy.health <= 0 {
+                    if enemy.health == 0 {
                         Explosion::add(&mut explosions, &enemy.center);
                         enemy.enemy_reset(&player.center);
                     }

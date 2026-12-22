@@ -22,7 +22,7 @@ pub const PLAYER_MOVE_SPEED: f32 = 5.0;
 // Enemies.
 pub const ENEMY_COLOR: Color = Color::ORANGE;
 pub const ENEMY_MOVE_SPEED: f32 = 1.5;
-pub const MAX_ENEMIES: i32 = 5;
+pub const MAX_ENEMIES: usize = 5;
 
 // Health-bar.
 pub const HEALTHBAR_HEIGHT: i32 = 2;
@@ -33,7 +33,7 @@ pub const HEALTHBAR_COLOR: Color = Color::BLUE;
 pub const PROJECTILE_SIZE: f32 = 2.0;
 pub const PROJECTILE_SPEED: f32 = 7.5;
 pub const PROJECTILE_COLOR: Color = Color::RED;
-pub const MAX_PROJECTILES: i32 = 40;
+pub const MAX_PROJECTILES: usize = 40;
 pub const PROJECTILE_MAX_ACCELERATION: f32 = 2.0;
 pub const PROJECTILE_DECELERATION: f32 = 0.09;
 
@@ -41,4 +41,4 @@ pub const PROJECTILE_DECELERATION: f32 = 0.09;
 pub const EXPLOSION_MIN_RADIUS: i32 = 5;
 pub const EXPLOSION_MAX_RADIUS: i32 = 60;
 pub const EXPLOSION_COLOR: Color = Color::new(255, 40, 0, 255);
-pub const MAX_EXPLOSIONS: i32 = MAX_ENEMIES + 1;
+pub const MAX_EXPLOSIONS: usize = MAX_ENEMIES + 1;

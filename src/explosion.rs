@@ -31,10 +31,11 @@ impl Explosion {
     }
 
     pub fn add(explosions: &mut [Explosion], pos: &Vector2) {
-        for e in explosions {
+        for e in explosions.iter_mut() {
             if !e.is_displayed {
                 e.pos = Vector2 { x: pos.x, y: pos.y };
                 e.radius = config::EXPLOSION_MIN_RADIUS;
+                e.color = config::EXPLOSION_COLOR;
                 e.is_displayed = true;
                 return;
             }

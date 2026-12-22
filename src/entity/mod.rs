@@ -32,8 +32,8 @@ impl Entity {
         }
     }
 
-    pub fn new_enemy(rl: &RaylibHandle, player_pos: &Vector2) -> Self {
-        let pos = random::position_off_screen(rl);
+    pub fn new_enemy(player_pos: &Vector2) -> Self {
+        let pos = random::position_off_screen();
         let rotation = helpers::angle_in_degrees(&pos, &player_pos);
 
         Self {
@@ -47,11 +47,11 @@ impl Entity {
         }
     }
 
-    pub fn init_enemies(rl: &mut RaylibHandle, player: &Entity, num: usize) -> Vec<Entity> {
+    pub fn init_enemies(player: &Entity, num: usize) -> Vec<Entity> {
         let mut enemies = vec![];
         enemies.reserve(num);
         for _ in 0..num {
-            enemies.push(Self::new_enemy(rl, &player.center));
+            enemies.push(Self::new_enemy(&player.center));
         }
 
         enemies

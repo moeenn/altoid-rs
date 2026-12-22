@@ -19,7 +19,7 @@ fn main() {
     rl.set_target_fps(config::WIN_FPS);
 
     let mut player = Entity::new_player();
-    let mut enemies = Entity::init_enemies(&mut rl, &player, config::MAX_ENEMIES as usize);
+    let mut enemies = Entity::init_enemies(&player, config::MAX_ENEMIES as usize);
     let mut projectiles = Projectile::init_vector(config::MAX_PROJECTILES as usize);
     let mut explosions = Explosion::init_vector(config::MAX_EXPLOSIONS as usize);
 
@@ -40,9 +40,7 @@ fn main() {
 
                     if enemies[e_idx].health <= 0 {
                         Explosion::add(&mut explosions, &enemies[e_idx].center);
-
-                        // TOOD: implement.
-                        // enemies[e_idx] = Entity::new_enemy(&rl, &player.center);
+                        enemies[e_idx] = Entity::new_enemy(&player.center);
                     }
                 }
             }

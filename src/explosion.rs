@@ -1,7 +1,6 @@
-use raylib::prelude::*;
-
 use crate::clamp::clamp;
 use crate::config;
+use raylib::prelude::*;
 
 pub struct Explosion {
     pos: Vector2,

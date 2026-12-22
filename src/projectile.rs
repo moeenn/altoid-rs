@@ -2,7 +2,7 @@ use crate::config;
 use raylib::prelude::*;
 
 pub struct Projectile {
-    pos: Vector2,
+    pub pos: Vector2,
     direction: Vector2,
     pub is_displayed: bool,
     accel: f32,
@@ -61,12 +61,12 @@ impl Projectile {
             || self.pos.y >= config::WIN_HEIGHT as f32);
     }
 
-    // pub fn hide(&mut self) {
-    //     let origin = Vector2 { x: 0.0, y: 0.0 };
-    //     self.is_displayed = false;
-    //     self.pos = origin;
-    //     self.direction = origin;
-    // }
+    pub fn hide(&mut self) {
+        let origin = Vector2 { x: 0.0, y: 0.0 };
+        self.is_displayed = false;
+        self.pos = origin;
+        self.direction = origin;
+    }
 
     fn render(&self, d: &mut RaylibDrawHandle) {
         if !self.is_displayed {

@@ -29,8 +29,25 @@ fn main() {
 
         d.clear_background(config::WIN_BG);
         player.render(&mut d);
-        Projectile::render_all(&mut d, &mut projectiles);
         Explosion::render_all(&mut d, &mut explosions);
         Entity::render_enemies(&mut d, &mut enemies, &player);
+
+        for e_idx in 0..enemies.len() {
+            for p_idx in 0..projectiles.len() {
+                if enemies[e_idx].is_hit(&projectiles[p_idx]) {
+                    enemies[e_idx].reduce_health();
+                    projectiles[p_idx].hide();
+
+                    if enemies[e_idx].health <= 0 {
+                        Explosion::add(&mut explosions, &enemies[e_idx].center);
+
+                        // TOOD: implement.
+                        // enemies[e_idx] = Entity::new_enemy(&rl, &player.center);
+                    }
+                }
+            }
+        }
+
+        Projectile::render_all(&mut d, &mut projectiles);
     }
 }

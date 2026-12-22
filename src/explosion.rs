@@ -31,6 +31,17 @@ impl Explosion {
         explosions
     }
 
+    pub fn add(explosions: &mut [Explosion], pos: &Vector2) {
+        for e in explosions {
+            if !e.is_displayed {
+                e.pos = Vector2 { x: pos.x, y: pos.y };
+                e.radius = config::EXPLOSION_MIN_RADIUS;
+                e.is_displayed = true;
+                return;
+            }
+        }
+    }
+
     fn render(&mut self, d: &mut RaylibDrawHandle) {
         if !self.is_displayed {
             return;
@@ -42,7 +53,11 @@ impl Explosion {
         }
 
         self.radius = clamp(0, config::EXPLOSION_MAX_RADIUS, self.radius + 1);
-        self.color.a = clamp(0, 255, self.color.a - 5);
+        self.color.a = if self.color.a >= 5 {
+            self.color.a - 5
+        } else {
+            0
+        };
 
         d.draw_circle(
             self.pos.x as i32,

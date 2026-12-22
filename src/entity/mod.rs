@@ -7,12 +7,12 @@ use direction::{Direction, SpinDirection};
 use raylib::prelude::*;
 
 pub struct Entity {
-    center: Vector2,
+    pub center: Vector2,
     color: Color,
     size: i32,
     target_rotation_degrees: f32,
     current_rotation_degree: f32,
-    health: i8,
+    pub health: i8,
     accel: f32,
 }
 
@@ -32,7 +32,7 @@ impl Entity {
         }
     }
 
-    fn new_enemy(rl: &mut RaylibHandle, player_pos: &Vector2) -> Self {
+    pub fn new_enemy(rl: &RaylibHandle, player_pos: &Vector2) -> Self {
         let pos = random::position_off_screen(rl);
         let rotation = helpers::angle_in_degrees(&pos, &player_pos);
 
@@ -202,5 +202,20 @@ impl Entity {
             enemies[i].move_towards(player);
             enemies[i].render(d);
         }
+    }
+
+    pub fn reduce_health(&mut self) {
+        if self.health > 0 {
+            self.health -= 1;
+        }
+    }
+
+    pub fn is_hit(&self, projectile: &Projectile) -> bool {
+        if !projectile.is_displayed {
+            return false;
+        }
+
+        let dist = self.center.distance(projectile.pos);
+        dist <= self.size as f32
     }
 }

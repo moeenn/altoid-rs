@@ -67,8 +67,8 @@ impl Explosion {
     }
 
     pub fn render_all(d: &mut RaylibDrawHandle, explosions: &mut [Explosion]) {
-        for i in 0..explosions.len() {
-            explosions[i].render(d);
+        for e in explosions {
+            e.render(d);
         }
     }
 }

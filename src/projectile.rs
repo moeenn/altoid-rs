@@ -81,9 +81,9 @@ impl Projectile {
     }
 
     pub fn render_all(d: &mut RaylibDrawHandle, projectiles: &mut [Projectile]) {
-        for i in 0..projectiles.len() {
-            projectiles[i].update_pos();
-            projectiles[i].render(d);
+        for p in projectiles.iter_mut() {
+            p.update_pos();
+            p.render(d);
         }
     }
 }

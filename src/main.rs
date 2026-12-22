@@ -32,15 +32,15 @@ fn main() {
         Explosion::render_all(&mut d, &mut explosions);
         Entity::render_enemies(&mut d, &mut enemies, &player);
 
-        for e_idx in 0..enemies.len() {
-            for p_idx in 0..projectiles.len() {
-                if enemies[e_idx].is_hit(&projectiles[p_idx]) {
-                    enemies[e_idx].reduce_health();
-                    projectiles[p_idx].hide();
+        for enemy in enemies.iter_mut() {
+            for projectile in projectiles.iter_mut() {
+                if enemy.is_hit(&projectile) {
+                    enemy.reduce_health();
+                    projectile.hide();
 
-                    if enemies[e_idx].health <= 0 {
-                        Explosion::add(&mut explosions, &enemies[e_idx].center);
-                        enemies[e_idx] = Entity::new_enemy(&player.center);
+                    if enemy.health <= 0 {
+                        Explosion::add(&mut explosions, &enemy.center);
+                        enemy.enemy_reset(&player.center);
                     }
                 }
             }

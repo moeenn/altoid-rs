@@ -47,6 +47,16 @@ impl Entity {
         }
     }
 
+    pub fn enemy_reset(&mut self, player_pos: &Vector2) {
+        let pos = random::position_off_screen();
+        let rotation = helpers::angle_in_degrees(&pos, &player_pos);
+        self.center = pos;
+        self.current_rotation_degree = rotation;
+        self.target_rotation_degrees = rotation;
+        self.health = config::PLAYER_MAX_HEALTH;
+        self.accel = 0.0;
+    }
+
     pub fn init_enemies(player: &Entity, num: usize) -> Vec<Entity> {
         let mut enemies = vec![];
         enemies.reserve(num);
@@ -106,9 +116,9 @@ impl Entity {
     }
 
     pub fn shoot(&self, projectiles: &mut [Projectile]) {
-        for i in 0..projectiles.len() {
-            if !projectiles[i].is_displayed {
-                projectiles[i].reset(self.center, self.current_rotation_degree);
+        for p in projectiles.iter_mut() {
+            if !p.is_displayed {
+                p.reset(self.center, self.current_rotation_degree);
                 return;
             }
         }
@@ -197,10 +207,10 @@ impl Entity {
     }
 
     pub fn render_enemies(d: &mut RaylibDrawHandle, enemies: &mut [Entity], player: &Entity) {
-        for i in 0..enemies.len() {
-            enemies[i].face_other(player);
-            enemies[i].move_towards(player);
-            enemies[i].render(d);
+        for e in enemies.iter_mut() {
+            e.face_other(player);
+            e.move_towards(player);
+            e.render(d);
         }
     }
 

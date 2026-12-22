@@ -10,6 +10,9 @@ pub const WIN_BG: Color = Color::new(10, 10, 30, 255);
 // Entity.
 pub const ENTITY_SIZE: f32 = 10.0;
 pub const SPIN_SPEED: f32 = 5.0;
+pub const ENTITY_SPIN_DRAG: f32 = 3.0;
+pub const ENTITY_ACCELERATION: f32 = 0.005;
+pub const ENTITY_MAX_ACCELERATION: f32 = 2.58;
 
 // Player.
 pub const PLAYER_COLOR: Color = Color::GREEN;
@@ -18,7 +21,7 @@ pub const PLAYER_MOVE_SPEED: f32 = 5.0;
 
 // Enemies.
 pub const ENEMY_COLOR: Color = Color::ORANGE;
-pub const EMENY_MOVE_SPEED: f32 = 1.5;
+pub const ENEMY_MOVE_SPEED: f32 = 1.5;
 pub const MAX_ENEMIES: i32 = 5;
 
 // Health-bar.
@@ -33,3 +36,9 @@ pub const PROJECTILE_COLOR: Color = Color::RED;
 pub const MAX_PROJECTILES: i32 = 40;
 pub const PROJECTILE_MAX_ACCELERATION: f32 = 2.0;
 pub const PROJECTILE_DECELERATION: f32 = 0.09;
+
+// Explosions.
+pub const EXPLOSION_MIN_RADIUS: i32 = 5;
+pub const EXPLOSION_MAX_RADIUS: i32 = 60;
+pub const EXPLOSION_COLOR: Color = Color::new(255, 40, 0, 255);
+pub const MAX_EXPLOSIONS: i32 = MAX_ENEMIES + 1;

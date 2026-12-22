@@ -1,9 +1,8 @@
-use raylib::RaylibHandle;
-
 use crate::config;
 use crate::entity::Entity;
 use crate::entity::direction::{Direction, SpinDirection};
 use crate::projectile::Projectile;
+use raylib::RaylibHandle;
 use raylib::ffi::KeyboardKey;
 
 pub fn enable(r: &RaylibHandle, player: &mut Entity, projectiles: &mut [Projectile]) {

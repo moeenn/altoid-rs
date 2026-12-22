@@ -1,5 +1,7 @@
 pub mod direction;
-
+mod helpers;
+use crate::clamp::{clamp_x, clamp_y};
+use crate::random;
 use crate::{config, projectile::Projectile};
 use direction::{Direction, SpinDirection};
 use raylib::prelude::*;
@@ -8,8 +10,10 @@ pub struct Entity {
     center: Vector2,
     color: Color,
     size: i32,
+    target_rotation_degrees: f32,
     current_rotation_degree: f32,
     health: i8,
+    accel: f32,
 }
 
 impl Entity {
@@ -21,9 +25,36 @@ impl Entity {
             },
             size: config::ENTITY_SIZE as i32,
             color: config::PLAYER_COLOR,
+            target_rotation_degrees: 0.0,
             current_rotation_degree: 0.0,
             health: config::PLAYER_MAX_HEALTH,
+            accel: 0.0,
         }
+    }
+
+    fn new_enemy(rl: &mut RaylibHandle, player_pos: &Vector2) -> Self {
+        let pos = random::position_off_screen(rl);
+        let rotation = helpers::angle_in_degrees(&pos, &player_pos);
+
+        Self {
+            size: config::ENTITY_SIZE as i32,
+            color: config::ENEMY_COLOR,
+            center: pos,
+            current_rotation_degree: rotation,
+            target_rotation_degrees: rotation,
+            health: config::PLAYER_MAX_HEALTH,
+            accel: 0.0,
+        }
+    }
+
+    pub fn init_enemies(rl: &mut RaylibHandle, player: &Entity, num: usize) -> Vec<Entity> {
+        let mut enemies = vec![];
+        enemies.reserve(num);
+        for _ in 0..num {
+            enemies.push(Self::new_enemy(rl, &player.center));
+        }
+
+        enemies
     }
 
     pub fn spin(&mut self, dir: SpinDirection) {
@@ -39,49 +70,45 @@ impl Entity {
     }
 
     pub fn update_pos(&mut self, dir: Direction, speed: f32) {
-        const DIAG_ADJUSTMENT: f32 = 0.7;
+        const DIAG_ADJUSTMENT: f32 = 0.001;
         let adj: f32 = speed * DIAG_ADJUSTMENT;
 
         match dir {
-            Direction::North => self.center.y = clamp_min(0.0, self.center.y - speed),
+            Direction::North => self.center.y = clamp_y(self.center.y - speed),
             Direction::NorthEast => {
-                self.center.x = clamp_max(self.center.x + adj, config::WIN_WIDTH as f32);
-                self.center.y = clamp_min(0.0, self.center.y - adj);
+                self.center.x = clamp_x(self.center.x + adj);
+                self.center.y = clamp_y(self.center.y - adj);
             }
 
             Direction::East => {
-                self.center.x = clamp_max(self.center.x + speed, config::WIN_WIDTH as f32);
+                self.center.x = clamp_x(self.center.x + speed);
             }
 
             Direction::SouthEast => {
-                self.center.x = clamp_max(self.center.x + adj, config::WIN_WIDTH as f32);
-                self.center.y = clamp_max(self.center.y + adj, config::WIN_HEIGHT as f32);
+                self.center.x = clamp_x(self.center.x + adj);
+                self.center.y = clamp_y(self.center.y + adj);
             }
 
-            Direction::South => {
-                self.center.y = clamp_max(self.center.y + speed, config::WIN_HEIGHT as f32);
-            }
+            Direction::South => self.center.y = clamp_y(self.center.y + speed),
 
             Direction::SouthWest => {
-                self.center.x = clamp_min(0.0, self.center.x - adj);
-                self.center.y = clamp_max(self.center.y + adj, config::WIN_HEIGHT as f32);
+                self.center.x = clamp_x(self.center.x - adj);
+                self.center.y = clamp_y(self.center.y + adj);
             }
 
-            Direction::West => {
-                self.center.x = clamp_min(0.0, self.center.x - speed);
-            }
+            Direction::West => self.center.x = clamp_x(self.center.x - speed),
 
             Direction::NorthWest => {
-                self.center.x = clamp_min(0.0, self.center.x - adj);
-                self.center.y = clamp_min(0.0, self.center.y - adj);
+                self.center.x = clamp_x(self.center.x - adj);
+                self.center.y = clamp_y(self.center.y - adj);
             }
         }
     }
 
     pub fn shoot(&self, projectiles: &mut [Projectile]) {
-        for i in 0..config::MAX_PROJECTILES {
-            if !projectiles[i as usize].is_displayed {
-                projectiles[i as usize].reset(self.center, self.current_rotation_degree);
+        for i in 0..projectiles.len() {
+            if !projectiles[i].is_displayed {
+                projectiles[i].reset(self.center, self.current_rotation_degree);
                 return;
             }
         }
@@ -107,9 +134,9 @@ impl Entity {
         };
 
         d.draw_triangle(
-            rotate_point(vec1, self.center, self.current_rotation_degree),
-            rotate_point(vec2, self.center, self.current_rotation_degree),
-            rotate_point(vec3, self.center, self.current_rotation_degree),
+            helpers::rotate_point(vec1, self.center, self.current_rotation_degree),
+            helpers::rotate_point(vec2, self.center, self.current_rotation_degree),
+            helpers::rotate_point(vec3, self.center, self.current_rotation_degree),
             self.color,
         );
 
@@ -122,26 +149,58 @@ impl Entity {
             config::HEALTHBAR_COLOR,
         );
     }
-}
 
-fn rotate_point(point: Vector2, center: Vector2, angle_deg: f32) -> Vector2 {
-    let angle_rad = angle_deg.to_radians();
-    let cos_a = angle_rad.cos();
-    let sin_a = angle_rad.sin();
+    fn face_other(&mut self, other: &Entity) {
+        self.target_rotation_degrees = helpers::angle_in_degrees(&self.center, &other.center);
+        let delta = self.current_rotation_degree - self.target_rotation_degrees;
 
-    let dist_x = point.x - center.x;
-    let dist_y = point.y - center.y;
+        let mut update = if delta > 0.0 {
+            self.current_rotation_degree - config::ENTITY_SPIN_DRAG
+        } else {
+            self.current_rotation_degree + config::ENTITY_SPIN_DRAG
+        };
 
-    Vector2 {
-        x: center.x + (dist_x * cos_a - dist_y * sin_a),
-        y: center.y + (dist_x * sin_a + dist_y * cos_a),
+        const MAX_ANGLE: f32 = 360.0;
+        if update < 0.0 {
+            update = MAX_ANGLE + update;
+        }
+        if update > MAX_ANGLE {
+            update = MAX_ANGLE - update;
+        }
+
+        self.current_rotation_degree = update;
     }
-}
 
-fn clamp_min<T: PartialOrd>(a: T, b: T) -> T {
-    if a > b { a } else { b }
-}
+    fn move_towards(&mut self, other: &Entity) {
+        let x_delta = (other.center.x - self.center.x) as i32;
+        let y_delta = (other.center.y - self.center.y) as i32;
+        let distance = ((x_delta * x_delta) as f32 + (y_delta * y_delta) as f32).sqrt();
 
-fn clamp_max<T: PartialOrd>(a: T, b: T) -> T {
-    if a < b { a } else { b }
+        let dir_x = x_delta as f32 / distance;
+        let dir_y = y_delta as f32 / distance;
+
+        let x_move = (dir_x * config::ENEMY_MOVE_SPEED * (1.0 + self.accel)) as i32;
+        let y_move = (dir_y * config::ENEMY_MOVE_SPEED * (1.0 + self.accel)) as i32;
+
+        const DISTANCE_THRESHOLD: f32 = 5.0;
+        if distance < DISTANCE_THRESHOLD {
+            self.accel = 0.0;
+        } else {
+            self.accel += config::ENTITY_ACCELERATION;
+            if self.accel > config::ENTITY_MAX_ACCELERATION {
+                self.accel = config::ENTITY_MAX_ACCELERATION;
+            }
+        }
+
+        self.center.x += x_move as f32;
+        self.center.y += y_move as f32;
+    }
+
+    pub fn render_enemies(d: &mut RaylibDrawHandle, enemies: &mut [Entity], player: &Entity) {
+        for i in 0..enemies.len() {
+            enemies[i].face_other(player);
+            enemies[i].move_towards(player);
+            enemies[i].render(d);
+        }
+    }
 }

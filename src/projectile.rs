@@ -1,6 +1,5 @@
-use raylib::prelude::*;
-
 use crate::config;
+use raylib::prelude::*;
 
 pub struct Projectile {
     pos: Vector2,
@@ -56,23 +55,20 @@ impl Projectile {
             self.accel = 0.0;
         }
 
-        if self.pos.x <= 0.0
+        self.is_displayed = !(self.pos.x <= 0.0
             || self.pos.x >= config::WIN_WIDTH as f32
             || self.pos.y <= 0.0
-            || self.pos.y >= config::WIN_HEIGHT as f32
-        {
-            self.is_displayed = false;
-        }
+            || self.pos.y >= config::WIN_HEIGHT as f32);
     }
 
-    pub fn hide(&mut self) {
-        let origin = Vector2 { x: 0.0, y: 0.0 };
-        self.is_displayed = false;
-        self.pos = origin;
-        self.direction = origin;
-    }
+    // pub fn hide(&mut self) {
+    //     let origin = Vector2 { x: 0.0, y: 0.0 };
+    //     self.is_displayed = false;
+    //     self.pos = origin;
+    //     self.direction = origin;
+    // }
 
-    pub fn render(&self, d: &mut RaylibDrawHandle) {
+    fn render(&self, d: &mut RaylibDrawHandle) {
         if !self.is_displayed {
             return;
         }
@@ -85,9 +81,9 @@ impl Projectile {
     }
 
     pub fn render_all(d: &mut RaylibDrawHandle, projectiles: &mut [Projectile]) {
-        for i in 0..config::MAX_PROJECTILES {
-            projectiles[i as usize].update_pos();
-            projectiles[i as usize].render(d);
+        for i in 0..projectiles.len() {
+            projectiles[i].update_pos();
+            projectiles[i].render(d);
         }
     }
 }

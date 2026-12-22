@@ -5,8 +5,9 @@ mod explosion;
 mod keymap;
 mod projectile;
 mod random;
+mod score;
 
-use crate::{explosion::Explosion, projectile::Projectile};
+use crate::{explosion::Explosion, projectile::Projectile, score::Score};
 use entity::Entity;
 use raylib::prelude::*;
 
@@ -18,6 +19,7 @@ fn main() {
 
     rl.set_target_fps(config::WIN_FPS);
 
+    let mut score = Score::new();
     let mut player = Entity::new_player();
     let mut enemies = Entity::init_enemies(&player, config::MAX_ENEMIES);
     let mut projectiles = Projectile::init_vector(config::MAX_PROJECTILES);
@@ -28,6 +30,7 @@ fn main() {
         let mut d = rl.begin_drawing(&thread);
 
         d.clear_background(config::WIN_BG);
+        score.render(&mut d);
         player.render(&mut d);
         Entity::render_enemies(&mut d, &mut enemies, &player);
         Explosion::render_all(&mut d, &mut explosions);
@@ -39,6 +42,7 @@ fn main() {
                     projectile.hide();
 
                     if enemy.health == 0 {
+                        score.increment();
                         Explosion::add(&mut explosions, &enemy.center);
                         enemy.enemy_reset(&player.center);
                     }

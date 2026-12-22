@@ -7,6 +7,12 @@ pub const WIN_TITLE: &str = "Game";
 pub const WIN_FPS: u32 = 60;
 pub const WIN_BG: Color = Color::new(10, 10, 30, 255);
 
+// Score.
+pub const SCORE_POS_X: i32 = 10;
+pub const SCORE_POS_Y: i32 = 10;
+pub const SCORE_FONT_SIZE: i32 = 20;
+pub const SCORE_FONT_COLOR: Color = Color::WHITE;
+
 // Entity.
 pub const ENTITY_SIZE: f32 = 10.0;
 pub const SPIN_SPEED: f32 = 5.0;

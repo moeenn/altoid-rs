@@ -42,7 +42,7 @@ impl Entity {
             center: pos,
             current_rotation_degree: rotation,
             target_rotation_degrees: rotation,
-            health: config::PLAYER_MAX_HEALTH,
+            health: config::ENEMY_MAX_HEALTH,
             accel: 0.0,
         }
     }
@@ -53,7 +53,7 @@ impl Entity {
         self.center = pos;
         self.current_rotation_degree = rotation;
         self.target_rotation_degrees = rotation;
-        self.health = config::PLAYER_MAX_HEALTH;
+        self.health = config::ENEMY_MAX_HEALTH;
         self.accel = 0.0;
     }
 

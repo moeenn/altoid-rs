@@ -28,6 +28,7 @@ pub const PLAYER_MOVE_SPEED: f32 = 5.0;
 // Enemies.
 pub const ENEMY_COLOR: Color = Color::ORANGE;
 pub const ENEMY_MOVE_SPEED: f32 = 1.5;
+pub const ENEMY_MAX_HEALTH: i8 = 2;
 pub const MAX_ENEMIES: usize = 5;
 
 // Health-bar.
